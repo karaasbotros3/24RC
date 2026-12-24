@@ -2,7 +2,7 @@
 # coding=utf-8
 #
 # Copyright (C) 2014 Martin Owens, email@doctormo.org (original extension)
-# Copyright (C) 2025 Autumnhd, https://github.com/HotDog640 (export leaf layers)
+# Copyright (C) 2025 Iandev, https://github.com/karaasbotros3 (export leaf layers)
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
