@@ -79,7 +79,7 @@ export default function createWebSocketManager(url: string, handlers: Handlers, 
 
         ws.onclose = ev => {
             reconnectBlocked = ev.code === 1008;
-            handlers.onClose && handlers.onClose(ev);
+            handlers.onClose?.(ev);
             if (!reconnectBlocked) scheduleReconnect();
         };
 
