@@ -1,7 +1,7 @@
 type Handlers = {
     onMessage: (ev: MessageEvent) => void;
     onOpen?: () => void;
-    onClose?: () => void;
+    onClose?: (ev: CloseEvent) => void;
     onError?: () => void;
 };
 
@@ -23,9 +23,10 @@ export default function createWebSocketManager(url: string, handlers: Handlers, 
     let heartbeatTimer: number | null = null;
     let reconnectTimer: number | null = null;
     let reconnectDelay = RECONNECT_BASE;
+    let reconnectBlocked = false;
 
     function scheduleReconnect() {
-        if (reconnectTimer) return;
+        if (reconnectBlocked || reconnectTimer) return;
         const wait = Math.min(reconnectDelay, RECONNECT_MAX);
         reconnectTimer = window.setTimeout(() => {
             reconnectTimer = null;
@@ -76,9 +77,10 @@ export default function createWebSocketManager(url: string, handlers: Handlers, 
             if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
         };
 
-        ws.onclose = () => {
-            handlers.onClose && handlers.onClose();
-            scheduleReconnect();
+        ws.onclose = ev => {
+            reconnectBlocked = ev.code === 1008;
+            handlers.onClose && handlers.onClose(ev);
+            if (!reconnectBlocked) scheduleReconnect();
         };
 
         ws.onerror = () => {
@@ -93,6 +95,7 @@ export default function createWebSocketManager(url: string, handlers: Handlers, 
     }
 
     function start() {
+        reconnectBlocked = false;
         connect();
         startHeartbeat();
     }

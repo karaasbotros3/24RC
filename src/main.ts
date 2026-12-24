@@ -210,8 +210,13 @@ const antialias = false;
     const wsManager = createWebSocketManager(WS_URL, {
         onMessage: onWSMessage,
         onOpen: () => showToast('WebSocket connected', 'success'),
-        onClose: () => showToast('WebSocket disconnected', 'error'),
-        onError: () => showToast('WebSocket error', 'error'),
+        onClose: ev => {
+            if (ev.code === 1008) {
+                showToast(`Connection rejected: ${ev.reason || 'server policy violation'}. Reload to retry after access is granted.`, 'error', 10000);
+                return;
+            }
+            showToast('WebSocket disconnected; reconnecting', 'error');
+        },
     }, {
         heartbeatInterval: 15000,
         heartbeatTimeout: 30000,
